@@ -8,6 +8,7 @@ import {
   editableRange,
   getActiveNoteBlock,
   getBlockN,
+  getBlocks,
   getEditableActiveBlock,
   getFirstNoteBlock,
   getLastNoteBlock,
@@ -236,6 +237,42 @@ export function deleteBlock(view: EditorView, block = getEditableActiveBlock(vie
     annotations: ednaEvent.of(kDeleteBlock),
     userEvent: "delete.block",
     scrollIntoView: true,
+  });
+  return true;
+}
+
+// moves block at index src so it's before the block at index gap before the move
+// (gap === number of blocks: after the last block)
+export function moveBlockTo(view: EditorView, src: number, gap: number): boolean {
+  const { state } = view;
+  if (state.readOnly) return false;
+  const blocks = getBlocks(state);
+  const moved = blocks[src];
+  if (!moved || gap < 0 || gap > blocks.length || gap === src || gap === src + 1) return false;
+
+  const lo = Math.min(src, gap);
+  const hi = Math.max(src, gap - 1);
+  // every block but the first starts with the newline before its delimiter
+  const texts = blocks.slice(lo, hi + 1).map((block) => {
+    const text = state.sliceDoc(block.from, block.to);
+    return text.startsWith("\n") ? text : "\n" + text;
+  });
+  const movedText = texts.splice(src - lo, 1)[0];
+  const at = gap > src ? gap - 1 - lo : gap - lo;
+  texts.splice(at, 0, movedText);
+
+  // the first block may lack the leading newline (its delimiter starts the document)
+  const strip = state.sliceDoc(blocks[lo].from, blocks[lo].from + 1) !== "\n" ? 1 : 0;
+  const insert = texts.join("").slice(strip);
+  const contentLength = moved.to - moved.contentFrom;
+  const movedContentFrom = blocks[lo].from + texts.slice(0, at + 1).join("").length - contentLength - strip;
+  const head = state.selection.main.head;
+  const offset = head >= moved.contentFrom && head <= moved.to ? head - moved.contentFrom : 0;
+  view.dispatch({
+    changes: { from: blocks[lo].from, to: blocks[hi].to, insert },
+    selection: EditorSelection.cursor(movedContentFrom + Math.min(offset, contentLength)),
+    annotations: ednaEvent.of(kMoveBlock),
+    userEvent: "move.block",
   });
   return true;
 }

@@ -5,6 +5,7 @@ import { EditorView } from "@codemirror/view";
 import { getBlockDelimiter } from "../block-format";
 import { ednaEvent, kSetContent } from "./annotation";
 import { blockLineNumbers, getBlocks, getNoteBlockFromPos, noteBlockExtension } from "./block/block";
+import { blockDragHandle } from "./block/drag-block";
 import { defaultBlockDelimiter, triggerCurrenciesLoaded } from "./block/commands";
 import { mathBlock } from "./block/math";
 import { focusEditorView, getFoldedRanges, isReadOnly } from "./cmutils";
@@ -150,6 +151,7 @@ export class MultiBlockEditor {
         languageDetection,
         links,
         todoCheckboxPlugin,
+        blockDragHandle,
         readOnlyBlocks(),
         onReadOnlyBlockEdit.of(() => this.element.dispatchEvent(new Event("readOnlyBlockEdit"))),
         this.autosave,

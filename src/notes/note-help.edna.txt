@@ -27,6 +27,7 @@ Use:
 - `Mod + Shift + B` to navigate between headings of a markdown block
 - `Block: Markdown preview` in command palette to show the markdown block with the cursor rendered in a panel that updates as you type. Drag its title bar to move it, drag its bottom-right corner to resize it
 - `Mod + A` and `Delete` to delete block (select block text and delete)
+- to move a block with the mouse, point at its top right corner and drag the handle that shows up there. `Esc` cancels the drag
 
 Use [keyboard shortcuts](#keyboard-shortcuts) to create blocks, move between blocks.
 

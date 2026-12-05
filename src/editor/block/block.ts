@@ -307,7 +307,8 @@ const blockBackgrounds = Prec.low(layer({
   },
 }));
 
-function blockBackgroundTop(view: EditorView, block: Block): number {
+// top of block's shaded area, relative to the top of the document
+export function blockBackgroundTop(view: EditorView, block: Block): number {
   // The first block has no divider and also shades the padding above the document.
   return block.index === 0
     ? -view.documentPadding.top

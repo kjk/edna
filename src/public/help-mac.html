@@ -57,7 +57,10 @@
 <ul>
 <li><code>⌘ + L</code> to assign a type for current block</li>
 <li><code>⌘ + B</code> to navigate between blocks</li>
+<li><code>⌘ + Shift + B</code> to navigate between headings of a markdown block</li>
+<li><code>Block: Markdown preview</code> in command palette to show the markdown block with the cursor rendered in a panel that updates as you type. Drag its title bar to move it, drag its bottom-right corner to resize it</li>
 <li><code>⌘ + A</code> and <code>Delete</code> to delete block (select block text and delete)</li>
+<li>to move a block with the mouse, point at its top right corner and drag the handle that shows up there. <code>Esc</code> cancels the drag</li>
 </ul>
 <p>Use <a href="#keyboard-shortcuts">keyboard shortcuts</a> to create blocks, move between blocks.</p>
 <p>Navigating between blocks with <code>⌘ + B</code>:</p>
@@ -67,6 +70,7 @@
 <h2 id="no-installation-required" tabindex="-1"><a class="header-anchor" href="#no-installation-required">No installation required</a></h2>
 <p>Edna is a web-based application but can store notes on disk, like a desktop app (when using Chrome or Edge).</p>
 <p>You can use it offline (without network connection) and for desktop-like experince you can install a desktop shortcut.</p>
+<p>After you open Edna once, it works without a network connection. Features that need a server (currency conversion, running Go code, asking AI) don't work offline. A new version of Edna is used after you close all Edna tabs and open it again.</p>
 <h2 id="lots-of-functionality%2C-minimalist-ui" tabindex="-1"><a class="header-anchor" href="#lots-of-functionality%2C-minimalist-ui">Lots of functionality, minimalist UI</a></h2>
 <p>UI is optimized for writing. Editor uses most of the space.</p>
 <p>To acess more functionality:</p>
@@ -215,6 +219,7 @@
 <li>match case</li>
 <li>match whole word</li>
 <li>regular expression</li>
+<li>limiting search and replace to the current block or selection (<code>in note</code> / <code>in block</code> / <code>in selection</code>). The block or selection is the one at the moment you pick it</li>
 </ul>
 <h1 id="search-across-notes" tabindex="-1"><a class="header-anchor" href="#search-across-notes">Search across notes</a></h1>
 <p>To invoke full-text search in notes:</p>
@@ -430,6 +435,8 @@ main();
 <li>command palette: <code>Run function with selection</code></li>
 <li>pick a function from the list</li>
 </ul>
+<p>Pick a function with <code>Enter</code> to add its output as a new block, or with <code>Ctrl + Enter</code> to replace the block content (or selection) with the output.</p>
+<p>If the selection spans blocks, the function only gets the part of the selection in the first block.</p>
 <p>If you want to see all built-in functions use:</p>
 <ul>
 <li>context menu: <code>Run</code>, <code>Show built-in functions</code></li>
@@ -474,7 +481,7 @@ main();
 </code></pre>
 <p>Don't get cute and reformat it any way or change <code>/**</code> and <code>**/</code> to something else. Best to copy it and change values.</p>
 <p>Currently the important fields are <code>name</code>, and <code>description</code> because they are shown in function selection dialog.</p>
-<p>In future I might add more <code>api</code> versions, but at the moment there's just 1.</p>
+<p>There are 2 <code>api</code> versions: 1 and 2 (see below).</p>
 <p>Here's the simplest function that returns <code>foo</code> as a result:</p>
 <pre><code class="language-javascript">/**
 {
@@ -492,6 +499,44 @@ async function main(input) {
 }
 </code></pre>
 <p>As you can see, we support <code>async</code> functions.</p>
+<h3 id="functions-that-insert-text-at-cursor" tabindex="-1"><a class="header-anchor" href="#functions-that-insert-text-at-cursor">Functions that insert text at cursor</a></h3>
+<p>With <code>&quot;api&quot;:2</code> you can add <code>&quot;output&quot;:&quot;cursor&quot;</code> to metadata. Such function:</p>
+<ul>
+<li>gets the selection in <code>input.text</code> (empty string if nothing is selected)</li>
+<li>its output is inserted at cursor position, replacing the selection</li>
+</ul>
+<p>For example, a function that inserts a random UUID:</p>
+<pre><code class="language-javascript">/**
+{
+  &quot;api&quot;:2,
+  &quot;output&quot;:&quot;cursor&quot;,
+  &quot;name&quot;:&quot;Insert UUID&quot;,
+  &quot;description&quot;:&quot;Inserts a random UUID at cursor position.&quot;,
+  &quot;author&quot;:&quot;Edna&quot;,
+  &quot;icon&quot;:&quot;fingerprint&quot;,
+  &quot;tags&quot;:&quot;uuid,insert&quot;
+}
+**/
+
+function main(input) {
+  input.text = crypto.randomUUID();
+}
+</code></pre>
+<h3 id="asking-for-arguments" tabindex="-1"><a class="header-anchor" href="#asking-for-arguments">Asking for arguments</a></h3>
+<p>A function can ask the user for values with <code>await input.getArgumentsFromUser(schema)</code>. It shows a form and returns an object with the values, or <code>null</code> if the user cancelled.</p>
+<p><code>schema</code> is a list of <code>[name, type, description]</code>. <code>type</code> is <code>string</code>, <code>text</code> (multi-line), <code>number</code> or <code>boolean</code>.</p>
+<pre><code class="language-javascript">async function main(input) {
+  const args = await input.getArgumentsFromUser([
+    [&quot;word&quot;, &quot;string&quot;, &quot;word to repeat&quot;],
+    [&quot;times&quot;, &quot;number&quot;, &quot;how many times&quot;],
+  ]);
+  if (args === null) {
+    return; // cancelled
+  }
+  input.text = Array(args.times).fill(args.word).join(&quot; &quot;);
+}
+</code></pre>
+<p>If the function doesn't change <code>input.text</code>, no output is added.</p>
 <h3 id="using-external-libraries" tabindex="-1"><a class="header-anchor" href="#using-external-libraries">Using external libraries</a></h3>
 <p>You can use any JavaScript library available via <a href="https://esm.sh" target="_blank">https://esm.sh</a> or <a href="https://www.jsdelivr.com/" target="_blank">https://www.jsdelivr.com/</a> (or similar).</p>
 <p>Here's an example function that uses <code>camelCase</code> functio from <code>lodash</code> package imported from <a href="https://esm.sh" target="_blank">https://esm.sh</a></p>
@@ -553,7 +598,9 @@ console.log(&quot;x is&quot;, x)
 <p>Notes can be sub-divided into blocks.</p>
 <p>Each block has a type (markdown, text, JavaScript and 40+ programming languages) which dictates syntax highlighting.</p>
 <p>Blocks can be folded so that you an focus on the block you're currently editing.</p>
-<p>You can quickly navigate between blocks with <code>⌘ + B</code>.</p>
+<p>Blocks can be made read-only with <code>Block: Toggle read-only</code> (command palette or the <code>Block</code> context menu) so that you don't change them by accident. A read-only block shows a <code>read-only</code> badge. It can still be moved, but not edited, deleted or have its type changed. Run <code>Block: Toggle read-only</code> again to make it editable.</p>
+<p>Read-only blocks are stored by adding <code>-ro</code> to the block header, e.g. <code>∞∞∞markdown-ro</code>. Older versions of Edna (and Heynote) don't understand it and show such block as part of the previous block.</p>
+<p>You can quickly navigate between blocks with <code>⌘ + B</code> and between headings of a markdown block with <code>⌘ + Shift + B</code>.</p>
 <h2 id="scratch-note" tabindex="-1"><a class="header-anchor" href="#scratch-note">Scratch note</a></h2>
 <p>Scratch note is one of 3 special notes.</p>
 <p>It's meant for things that are not permanent.</p>
@@ -602,6 +649,7 @@ console.log(&quot;x is&quot;, x)
 <p>You can write and <a href="#run-javascript-functions-over-content">run JavaScript functions</a> that take content, transform it and insert the result back into the note.</p>
 <h1 id="daily-journal" tabindex="-1"><a class="header-anchor" href="#daily-journal">Daily journal</a></h1>
 <p>The intent of <code>daily journal</code> note (<code>⌥ + 2</code>) is to record things you do. We auto-create a new markdown block for each day.</p>
+<p>Any note can get a block for each day: use <code>Note: add a block for today when opened</code> from command palette (<code>⌘ + Shift + K</code>) or the context menu. The setting is kept when you rename the note.</p>
 <h1 id="inbox" tabindex="-1"><a class="header-anchor" href="#inbox">Inbox</a></h1>
 <p>The intent of <code>inbox</code> note (<code>⌥ + 3</code>) is to jot things you want to process in short term future, like a link to an article you want to read or a link to a video you want to watch.</p>
 <h1 id="encryption-1" tabindex="-1"><a class="header-anchor" href="#encryption-1">Encryption</a></h1>
