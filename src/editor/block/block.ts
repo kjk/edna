@@ -217,6 +217,11 @@ export const emptyBlockSelected = StateField.define<number | null>({
   },
 });
 
+// The gap between blocks; the divider and the shading boundary are in its middle
+// so text has the same space above and below it as in the first block.
+const kBlockGap = 12;
+const kDividerOffset = kBlockGap / 2;
+
 class BlockStart extends WidgetType {
   constructor(readonly first: boolean, readonly selected: boolean) {
     super();
@@ -227,7 +232,7 @@ class BlockStart extends WidgetType {
   }
 
   get estimatedHeight(): number {
-    return this.first ? 0 : 12;
+    return this.first ? 0 : kBlockGap;
   }
 
   toDOM(): HTMLElement {
@@ -235,12 +240,17 @@ class BlockStart extends WidgetType {
     element.className = "edna-block-start";
     element.classList.toggle("first", this.first);
     element.classList.toggle("edna-empty-block-selected", this.selected);
+    if (!this.first) element.appendChild(document.createElement("div")).className = "edna-block-divider";
     return element;
   }
 }
 
-function renderHeaders(state: EditorState): DecorationSet {
+function blockHeaderStart(block: Block): number {
   // Leave later leading newlines in the layout so the gutters see separate text lines.
+  return block.index === 0 ? block.from : block.from + 1;
+}
+
+function renderHeaders(state: EditorState): DecorationSet {
   const selected = state.field(emptyBlockSelected);
   return Decoration.set(
     getBlocks(state).map((block) =>
@@ -249,7 +259,7 @@ function renderHeaders(state: EditorState): DecorationSet {
         inclusiveStart: true,
         inclusiveEnd: false,
         widget: new BlockStart(block.index === 0, selected === block.index),
-      }).range(block.index === 0 ? block.from : block.from + 1, block.contentFrom),
+      }).range(blockHeaderStart(block), block.contentFrom),
     ),
   );
 }
@@ -279,16 +289,17 @@ const blockBackgrounds = Prec.low(layer({
     const origin = view.documentTop - scrollDOM.getBoundingClientRect().top + scrollDOM.scrollTop * view.scaleY;
     const width = scrollDOM.clientWidth * view.scaleX;
     const height = view.contentHeight - view.documentPadding.top;
-    let top = blocks.length ? startHeight(view, blocks[0]) : 0;
+    let top = blocks.length ? blockBackgroundTop(view, blocks[0]) : 0;
     return blocks.map((block) => {
       const next = getBlockN(view.state, block.index + 1);
-      const bottom = next ? startHeight(view, next) : height;
+      const bottom = next ? blockBackgroundTop(view, next) : height;
+      // CodeMirror's line positions and content height already include the editor's scale.
       const marker = new RectangleMarker(
         block.index % 2 ? "edna-block-background block-odd" : "edna-block-background block-even",
         0,
-        origin + top * view.scaleY,
+        origin + top,
         width,
-        Math.max(0, bottom - top) * view.scaleY,
+        Math.max(0, bottom - top),
       );
       top = bottom;
       return marker;
@@ -296,15 +307,17 @@ const blockBackgrounds = Prec.low(layer({
   },
 }));
 
-function startHeight(view: EditorView, block: Block): number {
-  const line = view.lineBlockAt(block.contentFrom);
-  const content = Array.isArray(line.type) ? line.type.find((part) => part.from === block.contentFrom) : null;
-  return (content?.top ?? line.top) - 6;
+function blockBackgroundTop(view: EditorView, block: Block): number {
+  // The first block has no divider and also shades the padding above the document.
+  return block.index === 0
+    ? -view.documentPadding.top
+    : view.lineBlockAt(blockHeaderStart(block)).top + kDividerOffset * view.scaleY;
 }
 
 const blockStyle = EditorView.baseTheme({
-  ".edna-block-start": { height: "12px" },
-  ".edna-block-start.first": { height: "0" },
+  ".edna-block-start": { boxSizing: "border-box", height: kBlockGap + "px", paddingTop: kDividerOffset + "px" },
+  ".edna-block-divider": { height: "1px" },
+  ".edna-block-start.first": { height: "0", padding: "0" },
   ".edna-empty-block-selected": { boxShadow: "0 0 0 1px currentColor" },
 });
 

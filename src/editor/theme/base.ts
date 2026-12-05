@@ -22,7 +22,7 @@ export const ednaBase = EditorView.theme({
     color: "var(--edna-fold-text)",
   },
   ".cm-panels": { backgroundColor: "var(--edna-panel)", color: "inherit", borderColor: "var(--edna-divider)" },
-  ".edna-block-start:not(.first)": { borderTop: "1px solid var(--edna-divider)" },
+  ".edna-block-divider": { backgroundColor: "var(--edna-divider)" },
   ".block-even": { backgroundColor: "var(--edna-block-even)" },
   ".block-odd": { backgroundColor: "var(--edna-block-odd)" },
   ".edna-math-result": { marginLeft: "0.8em", whiteSpace: "nowrap" },
