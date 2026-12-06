@@ -345,7 +345,7 @@
 {#snippet showArchived()}
   {#if len(appState.archivedNotes)}
     <div
-      class="flex justify-around text-gray-700 text-sm max-w-full dark:text-white/50 bg-gray-100 rounded-lg px-2 pt-1 pb-1.5 mt-2"
+      class="flex justify-around text-gray-700 text-sm max-w-full dark:text-white/50 bg-gray-100 dark:bg-gray-700 rounded-lg px-2 pt-1 pb-1.5 mt-2"
     >
       {#if len(appState.archivedNotes) > 0}
         <button
@@ -366,7 +366,7 @@
 
 {#snippet shortHelp()}
   <div
-    class="flex justify-between text-gray-700 text-xs max-w-full dark:text-white/50 bg-gray-100 rounded-lg px-2 pt-1 pb-1.5 mt-2"
+    class="flex justify-between text-gray-700 text-xs max-w-full dark:text-white/50 bg-gray-100 dark:bg-gray-700 rounded-lg px-2 pt-1 pb-1.5 mt-2"
   >
     <button
       onclick={(ev) => {
@@ -496,7 +496,7 @@
         {@render noteItemRow(noteInfo, nf, noteNameCls(noteInfo.name))}
 
         <div
-          class="absolute top-0 right-2 opacity-0 invisible group-hover:visible group-hover:opacity-100 flex items-center self-center bg-gray-100"
+          class="absolute top-0 right-2 opacity-0 invisible group-hover:visible group-hover:opacity-100 flex items-center self-center bg-gray-100 dark:bg-gray-600"
         >
           {#if isNoteArchivable(noteInfo.name)}
             {#if isNoteArchived(noteInfo.name)}
