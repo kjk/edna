@@ -37,7 +37,7 @@ import { deleteLine } from "./block/delete-line";
 import { platform } from "../util";
 import { consume, editCommand } from "./cmutils";
 import { copyCommand, cutCommand, pasteCommand } from "./copy-paste";
-import { insertDateAndTime, insertTime } from "./date-time";
+import { addDateTimeBlockAfterCurrent, insertDateAndTime, insertTime } from "./date-time";
 import type { KeymapSpec, MultiBlockEditor } from "./editor";
 import { foldBlock, toggleBlockFold, unfoldBlock } from "./fold-gutter";
 import { insertIndentation } from "./indentation";
@@ -121,6 +121,7 @@ export function ednaKeymap(editor: MultiBlockEditor): Extension {
       { key: "Mod-Shift-k", run: edit(deleteLine) },
       { key: "Alt-Shift-d", run: edit(insertDateAndTime) },
       { key: "Alt-Shift-t", run: edit(insertTime) },
+      { key: "Alt-Shift-j", run: edit(addDateTimeBlockAfterCurrent) },
       { key: "Alt-Shift-a", run: edit(toggleBlockComment) },
       { key: "Mod-Shift-[", run: consume(foldCode) },
       { key: "Mod-Shift-]", run: consume(unfoldCode) },

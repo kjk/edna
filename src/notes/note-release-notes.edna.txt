@@ -5,6 +5,8 @@
 ## 1.39
 
 - add `Insert time` command
+- add `Block: Add with date and time` command (`Alt + Shift + J`)
+- daily journal: editing the heading after `YYYY-MM-DD` no longer creates a duplicate block for the day
 
 ## 1.38
 

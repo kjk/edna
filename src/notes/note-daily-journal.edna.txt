@@ -11,6 +11,10 @@ To make it easier to use we auto-create a block for the current day at the top o
 
 The format of the block is: `# YYYY-MM-DD DayOfWeek`
 
+You can change the heading after `YYYY-MM-DD` (e.g. add time) and we won't create another block for the same day.
+
+To add a block with the current date and time (`# YYYY-MM-DD DayOfWeek HH:MM`), use `Alt + Shift + J` or `Block: Add with date and time` command.
+
 `Alt + 2` is default quick access shortcut for Daily Journal note.
 
 If you don't care about daily journal note, delete it with:

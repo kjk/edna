@@ -50,7 +50,7 @@
   } from "../editor/block/commands";
   import { transposeChars } from "../editor/block/transpose-chars";
   import { getCurrentSelection, hasSelection, isReadOnly } from "../editor/cmutils";
-  import { insertDateAndTime, insertTime } from "../editor/date-time";
+  import { addDateTimeBlockAfterCurrent, insertDateAndTime, insertTime } from "../editor/date-time";
   import { MultiBlockEditor } from "../editor/editor";
   import type { KeymapSpec } from "../editor/editor";
   import type { SelectionChangeEvent } from "../editor/event";
@@ -132,6 +132,7 @@
     addHomeToBrowserHistory,
     addNoteToBrowserHistory,
     html,
+    formatDateYYYYMMDD,
     formatDateYYYYMMDDDay,
     getClipboardText,
     isAltNumEvent,
@@ -1193,6 +1194,7 @@
       blockCommand("Add before current\tAlt + Enter", editorAction(addNewBlockBeforeCurrent)),
       blockCommand("Add at end\tMod + Shift + Enter", editorAction(addNewBlockAfterLastAndScrollDown)),
       blockCommand("Add at start\tAlt + Shift + Enter", editorAction(addNewBlockBeforeFirst)),
+      blockCommand("Add with date and time\tAlt + Shift + J", editorAction(addDateTimeBlockAfterCurrent), needsWritableEditor),
       blockCommand("Split at cursor position\tMod + Alt + Enter", editorAction(insertNewBlockAtCursor)),
       blockCommand("Goto next\tMod + Down", editorAction(gotoNextBlock)),
       blockCommand("Goto previous\tMod + Up", editorAction(gotoPreviousBlock)),
@@ -1774,11 +1776,14 @@
 
   function autoCreateDayInJournal(editor: MultiBlockEditor) {
     // create block for a current day if doesn't exist
-    const s = blockHdrMarkdown + "# " + formatDateYYYYMMDDDay();
+    // only match "# YYYY-MM-DD" so that users can edit the rest of the heading
+    // (e.g. add time) without us creating a duplicate block for the same day
+    const dayPrefix = blockHdrMarkdown + "# " + formatDateYYYYMMDD();
     let content = editor.getContent();
-    if (content.includes(s)) {
+    if (content.includes(dayPrefix)) {
       return;
     }
+    const s = blockHdrMarkdown + "# " + formatDateYYYYMMDDDay();
     // console.log("autoCreateDayInJournal: inserting:", s);
     insertBlockAt(editor.view, 0, s + "\n", { userEvent: "input" });
   }

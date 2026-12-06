@@ -649,7 +649,8 @@ console.log(&quot;x is&quot;, x)
 <h2 id="programmability" tabindex="-1"><a class="header-anchor" href="#programmability">Programmability</a></h2>
 <p>You can write and <a href="#run-javascript-functions-over-content">run JavaScript functions</a> that take content, transform it and insert the result back into the note.</p>
 <h1 id="daily-journal" tabindex="-1"><a class="header-anchor" href="#daily-journal">Daily journal</a></h1>
-<p>The intent of <code>daily journal</code> note (<code>Alt + 2</code>) is to record things you do. We auto-create a new markdown block for each day.</p>
+<p>The intent of <code>daily journal</code> note (<code>Alt + 2</code>) is to record things you do. We auto-create a new markdown block for each day, with <code># YYYY-MM-DD DayOfWeek</code> heading. You can change the heading after <code>YYYY-MM-DD</code> (e.g. add time) and we won't create another block for the same day.</p>
+<p>To add a block with the current date and time (<code># YYYY-MM-DD DayOfWeek HH:MM</code>), use <code>Alt + Shift + J</code> or <code>Block: Add with date and time</code> command.</p>
 <p>Any note can get a block for each day: use <code>Note: add a block for today when opened</code> from command palette (<code>Ctrl + Shift + K</code>) or the context menu. The setting is kept when you rename the note.</p>
 <h1 id="inbox" tabindex="-1"><a class="header-anchor" href="#inbox">Inbox</a></h1>
 <p>The intent of <code>inbox</code> note (<code>Alt + 3</code>) is to jot things you want to process in short term future, like a link to an article you want to read or a link to a video you want to watch.</p>
